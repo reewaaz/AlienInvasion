@@ -135,7 +135,7 @@
     deathX: 0,
     deathY: 0,
     pad: null,
-    padPrev: { dash: false, nova: false, pause: false },
+    padPrev: { dash: false, nova: false, pause: false, fire: false },
     idSeq: 0,
     bannerTimer: 0,
     hudCache: {},
@@ -542,14 +542,26 @@
     if (pad.moving || pad.fire) {
       G.input.mode = 'pad';
     }
+    const prev = G.padPrev;
+    if (pad.pause && !prev.pause) {
+      if (G.state === 'playing' || G.state === 'paused') {
+        togglePause();
+      } else if (G.state === 'menu' || G.state === 'gameover') {
+        startGame();
+      }
+    }
+    if (pad.fire && !prev.fire) {
+      if (G.state === 'menu' || G.state === 'gameover') startGame();
+      else if (G.state === 'paused') resumeGame();
+    }
     if (G.state === 'playing') {
-      if (pad.pause && !G.padPrev.pause) togglePause();
-      if (pad.dash && !G.padPrev.dash) tryDash();
-      if (pad.nova && !G.padPrev.nova) tryNova();
+      if (pad.dash && !prev.dash) tryDash();
+      if (pad.nova && !prev.nova) tryNova();
     }
     G.padPrev.pause = pad.pause;
     G.padPrev.dash = pad.dash;
     G.padPrev.nova = pad.nova;
+    G.padPrev.fire = pad.fire;
   }
 
   /* ==========================================================
