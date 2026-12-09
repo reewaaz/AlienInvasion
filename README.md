@@ -2,6 +2,8 @@
 
 A fast, neon-soaked arcade alien shooter that runs entirely in your browser. No build step, no dependencies, no image or audio files — every ship, explosion, and synth note is generated at runtime with Canvas 2D and the Web Audio API.
 
+**Play online:** <https://reewaaz.github.io/AlienInvasion/>
+
 ![Alien Invasion gameplay](screenshot.png)
 
 ## Play
