@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Alien Invasion — Neon Interceptor</title>
+  <meta name="description" content="Alien Invasion — a neon arcade space shooter. Fly, dash, and nova-bomb your way through endless alien waves and mothership bosses. Built with vanilla Canvas.">
+  <meta name="theme-color" content="#04020b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060414'/%3E%3Cpath d='M32 10c-11 0-19 8-19 19 0 6 3 11 7 15l-3 10 9-5c2 .6 4 1 6 1s4-.4 6-1l9 5-3-10c4-4 7-9 7-15 0-11-8-19-19-19z' fill='%235df6ff'/%3E%3Cpath d='M22 30c3-2 6-2 9 0-3 3-6 3-9 0zm11 0c3-2 6-2 9 0-3 3-6 3-9 0z' fill='%23060414'/%3E%3Cpath d='M27 38h10l-5 6z' fill='%23ff3bd4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="menu">
+  <div id="app">
+    <canvas id="game" aria-label="Alien Invasion arcade game"></canvas>
+
+    <div class="fx-scanlines" aria-hidden="true"></div>
+    <div class="fx-vignette" aria-hidden="true"></div>
+    <div class="fx-grain" aria-hidden="true"></div>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-block hud-score">
+          <span class="kicker">SCORE</span>
+          <span id="score-value" class="score-value">00000000</span>
+          <span class="hud-best">HI <b id="best-value">00000000</b></span>
+          <div id="combo" class="combo"><span>COMBO</span><b id="combo-value">×1.0</b></div>
+        </div>
+
+        <div class="hud-block hud-wave">
+          <span id="wave-value" class="wave-value">WAVE 01</span>
+          <span id="wave-sub" class="wave-sub">FIRST CONTACT</span>
+        </div>
+
+        <div class="hud-block hud-status">
+          <div class="status-row">
+            <span class="kicker">HULL</span>
+            <div id="hearts" class="pips hearts"></div>
+          </div>
+          <div class="status-row">
+            <span class="kicker">SHIELD</span>
+            <div id="shields" class="pips shields"></div>
+          </div>
+          <div class="status-row">
+            <span class="kicker">NOVA</span>
+            <div id="bombs" class="pips bombs"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-utils" aria-hidden="false">
+        <button id="btn-mute" class="util-btn" type="button" aria-label="Toggle sound" title="Toggle sound (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute-slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btn-pause" class="util-btn" type="button" aria-label="Pause game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div id="boss-hud" class="boss-hud">
+        <div class="boss-head">
+          <span class="boss-name">MOTHERSHIP <b>//</b> <span id="boss-phase">CORE INTACT</span></span>
+          <span id="boss-percent" class="boss-percent">100%</span>
+        </div>
+        <div class="boss-track"><div id="boss-fill" class="boss-fill"></div></div>
+      </div>
+
+      <div class="hud-systems">
+        <div class="system-line"><span>PWR</span><div id="power-pips" class="power-pips"></div></div>
+        <div class="system-line"><span>DASH</span><div class="dash-track"><i id="dash-fill"></i></div></div>
+        <div id="rapid-tag" class="rapid-tag">OVERDRIVE</div>
+      </div>
+
+      <div id="hint" class="hint">
+        <span><kbd>WASD</kbd> / <kbd>ARROWS</kbd> MOVE</span>
+        <span><kbd>SPACE</kbd> FIRE</span>
+        <span><kbd>SHIFT</kbd> DASH</span>
+        <span><kbd>X</kbd> NOVA</span>
+      </div>
+
+      <div id="touch-controls" class="touch-controls">
+        <button id="touch-dash" class="touch-btn" type="button" aria-label="Dash">
+          <span class="touch-icon">»</span><span>DASH</span>
+        </button>
+        <button id="touch-nova" class="touch-btn nova" type="button" aria-label="Nova bomb">
+          <span class="touch-icon">◈</span><span>NOVA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ BANNER ============ -->
+    <div id="banner" class="banner" aria-live="polite">
+      <div id="banner-kicker" class="banner-kicker">INCOMING SIGNAL</div>
+      <div id="banner-title" class="banner-title">WAVE 01</div>
+      <div id="banner-sub" class="banner-sub">FIRST CONTACT</div>
+    </div>
+
+    <!-- ============ START SCREEN ============ -->
+    <section id="screen-start" class="screen active" aria-label="Start screen">
+      <div class="screen-inner start-inner">
+        <div class="start-hero">
+          <p class="eyebrow"><i class="dot"></i> SECTOR 7 // INTERCEPT COMMAND</p>
+          <h1 class="logo" aria-label="Alien Invasion">
+            <span class="logo-alien">ALIEN</span>
+            <span class="logo-invasion" data-text="INVASION">INVASION</span>
+          </h1>
+          <p class="tagline">They came from the dark. <em>You are the last interceptor.</em></p>
+
+          <div class="start-actions">
+            <button id="btn-start" class="btn primary" type="button">
+              <span class="btn-label">LAUNCH MISSION</span>
+              <span class="btn-key">ENTER</span>
+            </button>
+            <div class="start-meta">
+              <span>HI-SCORE <b id="menu-best">00000000</b></span>
+              <span class="meta-sep">/</span>
+              <span>BEST RUN <b id="menu-wave">WAVE 01</b></span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="control"><kbd>WASD</kbd><span>MOVE</span></div>
+            <div class="control"><kbd>SPACE</kbd><span>FIRE</span></div>
+            <div class="control"><kbd>SHIFT</kbd><span>DASH</span></div>
+            <div class="control"><kbd>X</kbd><span>NOVA</span></div>
+            <div class="control"><kbd>P</kbd><span>PAUSE</span></div>
+            <div class="control"><kbd>M</kbd><span>MUTE</span></div>
+          </div>
+
+          <p class="start-note">MOUSE + TOUCH SUPPORTED &nbsp;·&nbsp; HEADPHONES RECOMMENDED</p>
+        </div>
+        <div class="corner corner-tl" aria-hidden="true"></div>
+        <div class="corner corner-tr" aria-hidden="true"></div>
+        <div class="corner corner-bl" aria-hidden="true"></div>
+        <div class="corner corner-br" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ============ PAUSE SCREEN ============ -->
+    <section id="screen-pause" class="screen" aria-label="Pause screen" aria-hidden="true">
+      <div class="screen-inner pause-inner">
+        <p class="eyebrow"><i class="dot"></i> SIGNAL INTERRUPTED</p>
+        <h2 class="screen-title">PAUSED</h2>
+        <p class="screen-copy">The swarm is holding position. Catch your breath, pilot.</p>
+        <div class="screen-actions">
+          <button id="btn-resume" class="btn primary" type="button"><span class="btn-label">RESUME</span><span class="btn-key">P</span></button>
+          <button id="btn-pause-restart" class="btn ghost" type="button">RESTART RUN</button>
+          <button id="btn-pause-menu" class="btn text" type="button">ABORT TO TITLE</button>
+        </div>
+        <div class="pause-tips">
+          <span><kbd>SHIFT</kbd> DASH THROUGH FIRE — IT CAN SHRED SMALL HOSTILES</span>
+          <span><kbd>X</kbd> NOVA CLEARS THE SCREEN AND DAMAGES EVERYTHING</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GAME OVER SCREEN ============ -->
+    <section id="screen-over" class="screen" aria-label="Game over screen" aria-hidden="true">
+      <div class="screen-inner over-inner">
+        <p class="eyebrow danger"><i class="dot"></i> CONNECTION LOST</p>
+        <h2 class="screen-title danger-title">SIGNAL LOST</h2>
+        <p class="screen-copy">Your interceptor is down. The sector needs you again.</p>
+
+        <div class="stat-grid">
+          <div class="stat"><span>SCORE</span><b id="over-score">00000000</b></div>
+          <div class="stat"><span>WAVE</span><b id="over-wave">01</b></div>
+          <div class="stat"><span>KILLS</span><b id="over-kills">0</b></div>
+          <div class="stat"><span>BEST</span><b id="over-best">00000000</b></div>
+        </div>
+
+        <div class="screen-actions">
+          <button id="btn-over-restart" class="btn primary" type="button"><span class="btn-label">REDEPLOY</span><span class="btn-key">ENTER</span></button>
+          <button id="btn-over-menu" class="btn text" type="button">RETURN TO TITLE</button>
+        </div>
+        <p class="start-note">TIP: CHAIN KILLS TO RAISE YOUR COMBO MULTIPLIER</p>
+      </div>
+    </section>
+
+    <p class="build-tag" aria-hidden="true">AI-7 // CANVAS ENGINE // NO ASSETS, ALL SIGNAL</p>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/visuals.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
